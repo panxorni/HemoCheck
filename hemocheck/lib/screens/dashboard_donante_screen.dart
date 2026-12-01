@@ -238,6 +238,12 @@ class _DashboardDonanteScreenState extends State<DashboardDonanteScreen> {
                   context, '/login', (r) => false);
             },
           ),
+
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            tooltip: 'Requisitos para donar',
+            onPressed: () => Navigator.pushNamed(context, '/requisitos'), 
+          ),
         ],
       ),
       body: Column(

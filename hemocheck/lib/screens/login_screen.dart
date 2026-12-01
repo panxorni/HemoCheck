@@ -88,6 +88,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: () => Navigator.pushNamed(context, '/registro'),
                   child: Text('¿No tienes cuenta? Regístrate'),
                 ),
+
+                TextButton.icon(
+                  onPressed: () => Navigator.pushNamed(context, '/requisitos'), 
+                  icon: const Icon(Icons.info_outline),
+                  label: const Text('Ver requisitos para donar'),
+                ),
               ],
             ),
           ),
