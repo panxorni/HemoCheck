@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:hemocheck/screens/bloque_horario_screen.dart';
+import 'package:hemocheck/services/requisitos_service.dart';
 import 'firebase_options.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/dashboard_donante_screen.dart';
 import 'screens/evaluacion_clinica_screen.dart';
 import 'screens/registrar_donacion_screen.dart';
+import 'screens/requisitos_screen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +36,7 @@ class MyApp extends StatelessWidget {
         '/dashboard-donante': (_) => const DashboardDonanteScreen(),
         "/bloque-horario": (_) => BloqueHorarioScreen(),
         '/evaluacion-clinica': (_) => const EvaluacionClinicaScreen(),
+        '/requisitos': (_) => RequisitosScreen(service: RequisitosService(firestore: FirebaseFirestore.instance),),
         '/registrar-donacion': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
               as RegistrarDonacionArgs;
