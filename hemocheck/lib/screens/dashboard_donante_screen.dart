@@ -121,7 +121,7 @@ class _DashboardDonanteScreenState extends State<DashboardDonanteScreen> {
     final confirmado = await _confirmarAccion(
       titulo: 'Cancelar reserva',
       mensaje:
-          '¿Seguro que quieres cancelar tu reserva? El cupo quedará libre para otros donantes.',
+      '¿Seguro que quieres cancelar tu reserva? El cupo quedará libre para otros donantes.',
       textoConfirmar: 'Cancelar reserva',
     );
     if (!confirmado || !mounted) return;
@@ -188,27 +188,27 @@ class _DashboardDonanteScreenState extends State<DashboardDonanteScreen> {
         items: _sedes
             .map(
               (sede) => DropdownMenuItem<Sede>(
-                value: sede,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      sede.nombre,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    Text(
-                      '${sede.direccion} · ${sede.distanciaKm.toStringAsFixed(1)} km',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ],
+            value: sede,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  sede.nombre,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-              ),
-            )
+                Text(
+                  '${sede.direccion} · ${sede.distanciaKm.toStringAsFixed(1)} km',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        )
             .toList(),
         onChanged: (sede) {
           if (sede == null) return;
@@ -242,7 +242,12 @@ class _DashboardDonanteScreenState extends State<DashboardDonanteScreen> {
           IconButton(
             icon: const Icon(Icons.info_outline),
             tooltip: 'Requisitos para donar',
-            onPressed: () => Navigator.pushNamed(context, '/requisitos'), 
+            onPressed: () => Navigator.pushNamed(context, '/requisitos'),
+          ),
+          IconButton(
+            icon: const Icon(Icons.event_note),
+            tooltip: 'Mis citas',
+            onPressed: () => Navigator.pushNamed(context, '/mis-citas'),
           ),
         ],
       ),
