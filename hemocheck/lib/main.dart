@@ -11,6 +11,7 @@ import 'screens/evaluacion_clinica_screen.dart';
 import 'screens/registrar_donacion_screen.dart';
 import 'screens/requisitos_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'screens/inventario_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,6 +39,7 @@ class MyApp extends StatelessWidget {
         "/bloque-horario": (_) => BloqueHorarioScreen(),
         '/evaluacion-clinica': (_) => const EvaluacionClinicaScreen(),
         '/despacho-hospital': (_) => const DespachoHospitalScreen(),
+        '/inventario': (_) => const InventarioScreen(),
         '/requisitos': (_) => RequisitosScreen(
               service: RequisitosService(firestore: FirebaseFirestore.instance),
             ),
