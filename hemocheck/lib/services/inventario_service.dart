@@ -2,6 +2,8 @@ import 'package:hemocheck/models/evaluacion.dart';
 import 'package:hemocheck/models/resumen_inventario.dart';
 import 'package:hemocheck/models/unidad_sangre.dart';
 
+import '../models/notificacion.dart';
+
 class InventarioException implements Exception {
   final String mensaje;
   InventarioException(this.mensaje);
@@ -85,5 +87,54 @@ class InventarioService {
         conteoPorTipo: entry.value,
       );
     }).toList();
+  }
+  /// Detecta unidades disponibles cuyo vencimiento ocurre dentro de los próximos
+  /// 7 días (0 a 7 días inclusive), ordenadas de la más próxima a vencer a la
+  /// menos próxima .
+  List<UnidadSangre> detectarUnidadesPorVencer(
+      List<UnidadSangre> stock, {
+        DateTime? hoy,
+      }) {
+    final referencia = hoy ?? DateTime.now();
+
+    final enRiesgo = stock.where((unidad) {
+      if (!unidad.estaDisponible(hoy: referencia)) return false;
+      final diasRestantes =
+          unidad.fechaVencimiento.difference(referencia).inDays;
+      return diasRestantes >= 0 && diasRestantes <= 7;
+    }).toList()
+      ..sort(
+            (a, b) => a.fechaVencimiento.compareTo(b.fechaVencimiento),
+      );
+
+    return enRiesgo;
+  }
+
+  /// Genera una [Notificacion] de alerta para el gestor si existen unidades
+  /// disponibles próximas a vencer en el umbral de 7 días; retorna `null` si
+  /// no hay ninguna unidad en riesgo .
+  Notificacion? generarAlertaGestor({
+    required String gestorId,
+    required List<UnidadSangre> stock,
+    DateTime? hoy,
+  }) {
+    final referencia = hoy ?? DateTime.now();
+    final unidadesEnRiesgo = detectarUnidadesPorVencer(stock, hoy: referencia);
+
+    if (unidadesEnRiesgo.isEmpty) {
+      return null;
+    }
+
+    final codigos = unidadesEnRiesgo.map((u) => u.codigoBolsa).toList();
+
+    return Notificacion(
+      id: 'ALERTA-VENC-${referencia.millisecondsSinceEpoch}',
+      usuarioId: gestorId,
+      tipo: TipoNotificacion.alertaVencimiento,
+      fechaEnvio: referencia,
+      mensaje:
+      'Alerta de vencimiento: ${codigos.length} unidad(es) próxima(s) a vencer en los próximos 7 días (${codigos.join(', ')}).',
+      codigosUnidades: codigos,
+    );
   }
 }
