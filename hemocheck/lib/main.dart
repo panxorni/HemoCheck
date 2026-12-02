@@ -6,6 +6,7 @@ import 'firebase_options.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/dashboard_donante_screen.dart';
+import 'screens/despacho_hospital_screen.dart';
 import 'screens/evaluacion_clinica_screen.dart';
 import 'screens/registrar_donacion_screen.dart';
 import 'screens/requisitos_screen.dart';
@@ -36,7 +37,10 @@ class MyApp extends StatelessWidget {
         '/dashboard-donante': (_) => const DashboardDonanteScreen(),
         "/bloque-horario": (_) => BloqueHorarioScreen(),
         '/evaluacion-clinica': (_) => const EvaluacionClinicaScreen(),
-        '/requisitos': (_) => RequisitosScreen(service: RequisitosService(firestore: FirebaseFirestore.instance),),
+        '/despacho-hospital': (_) => const DespachoHospitalScreen(),
+        '/requisitos': (_) => RequisitosScreen(
+              service: RequisitosService(firestore: FirebaseFirestore.instance),
+            ),
         '/registrar-donacion': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
               as RegistrarDonacionArgs;
