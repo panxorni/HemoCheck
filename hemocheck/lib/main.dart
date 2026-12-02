@@ -11,6 +11,8 @@ import 'screens/evaluacion_clinica_screen.dart';
 import 'screens/registrar_donacion_screen.dart';
 import 'screens/requisitos_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'screens/inventario_screen.dart';
+import 'screens/mis_citas_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,12 +40,13 @@ class MyApp extends StatelessWidget {
         "/bloque-horario": (_) => BloqueHorarioScreen(),
         '/evaluacion-clinica': (_) => const EvaluacionClinicaScreen(),
         '/despacho-hospital': (_) => const DespachoHospitalScreen(),
+        '/inventario': (_) => const InventarioScreen(),
         '/requisitos': (_) => RequisitosScreen(
-              service: RequisitosService(firestore: FirebaseFirestore.instance),
-            ),
+          service: RequisitosService(firestore: FirebaseFirestore.instance),
+        ),
         '/registrar-donacion': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
-              as RegistrarDonacionArgs;
+          as RegistrarDonacionArgs;
           return RegistrarDonacionScreen(
             evaluacion: args.evaluacion,
             donanteRut: args.donanteRut,
@@ -52,6 +55,7 @@ class MyApp extends StatelessWidget {
             profesionalId: args.profesionalId,
           );
         },
+        '/mis-citas': (_) => const MisCitasScreen(),
       },
     );
   }
