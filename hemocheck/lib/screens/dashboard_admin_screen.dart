@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hemocheck/screens/bloque_horario_screen.dart';
+import 'package:hemocheck/screens/conectar_donacion.dart';
 import 'package:hemocheck/screens/evaluacion_clinica_screen.dart';
 
 class DashboardAdminScreen extends StatefulWidget {
@@ -15,6 +16,7 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
   final List<Widget> _pantallas = const [
     BloqueHorarioScreen(),
     EvaluacionClinicaScreen(),
+    BuscarDonacionScreen(),
   ];
 
   @override
@@ -35,7 +37,11 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.medical_services),
-            label: 'Evaluación y Donación',
+            label: 'Evaluación',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.bloodtype),
+            label: 'Donación',
           ),
         ],
       ),
