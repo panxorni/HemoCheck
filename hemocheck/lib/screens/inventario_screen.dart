@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:hemocheck/models/evaluacion.dart';
 import 'package:hemocheck/models/resumen_inventario.dart';
@@ -24,6 +25,7 @@ class InventarioScreen extends StatefulWidget {
     this.unidadesStream,
     this.firestore,
     this.fechaReferencia,
+    this.usuarioId,
   });
 
   /// Servicio de dominio que valida el rol y agrupa el stock disponible.
@@ -43,6 +45,9 @@ class InventarioScreen extends StatefulWidget {
 
   /// Fecha de referencia opcional para evaluar vencimientos de forma determinista.
   final DateTime? fechaReferencia;
+
+  /// Identificador del gestor al que se dirige la alerta de vencimiento.
+  final String? usuarioId;
 
   @override
   State<InventarioScreen> createState() => _InventarioScreenState();
@@ -73,6 +78,18 @@ class _InventarioScreenState extends State<InventarioScreen> {
             return UnidadSangre.fromJson(datos);
           }).toList(),
         );
+  }
+
+  /// Identificador del gestor, sin fallar si Firebase Auth no está inicializado.
+  String _resolverUsuarioId() {
+    if (widget.usuarioId != null && widget.usuarioId!.trim().isNotEmpty) {
+      return widget.usuarioId!;
+    }
+    try {
+      return FirebaseAuth.instance.currentUser?.uid ?? 'gestor_sin_sesion';
+    } catch (_) {
+      return 'gestor_sin_sesion';
+    }
   }
 
   /// Devuelve la etiqueta clínica legible para un [TipoSangre].
@@ -220,10 +237,44 @@ class _InventarioScreenState extends State<InventarioScreen> {
                       .where((r) => r.totalDisponible > 0)
                       .toList();
 
-                  if (resumenes.isEmpty) return _buildVacio();
+                  // Alerta de unidades que vencen en 7 días o menos (RF-27, CU-21)
+                  final alerta = widget.inventarioService.generarAlertaGestor(
+                    gestorId: _resolverUsuarioId(),
+                    stock: snapshot.data!,
+                    hoy: widget.fechaReferencia,
+                  );
 
-                  return ListView(
-                    children: resumenes.map(_buildTarjetaSede).toList(),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (alerta != null)
+                        Card(
+                          color: Colors.amber.shade100,
+                          margin: const EdgeInsets.only(bottom: 12),
+                          child: ListTile(
+                            leading: const Icon(
+                              Icons.warning_amber_rounded,
+                              color: Colors.deepOrange,
+                            ),
+                            title: Text(
+                              alerta.mensaje,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            subtitle: Text(
+                              'Bolsas: ${alerta.codigosUnidades.join(", ")}',
+                            ),
+                          ),
+                        ),
+                      Expanded(
+                        child: resumenes.isEmpty
+                            ? _buildVacio()
+                            : ListView(
+                                children:
+                                    resumenes.map(_buildTarjetaSede).toList(),
+                              ),
+                      ),
+                    ],
                   );
                 },
               ),

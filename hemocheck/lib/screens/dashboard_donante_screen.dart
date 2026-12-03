@@ -2,9 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:hemocheck/models/bloque_horario.dart';
+import 'package:hemocheck/models/notificacion.dart';
 import 'package:hemocheck/models/sede.dart';
 import 'package:hemocheck/services/auth_service.dart';
 import 'package:hemocheck/services/citas_service.dart';
+import 'package:hemocheck/services/notificacion_donante_service.dart';
 
 import 'bloque_horario_screen.dart';
 import 'evaluacion_clinica_screen.dart';
@@ -81,6 +83,8 @@ class _DashboardDonanteScreenState extends State<DashboardDonanteScreen> {
       );
       if (!mounted) return;
       _recargar();
+      await _guardarConfirmacion(usuario.uid, sede.nombre, reserva);
+      if (!mounted) return;
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
@@ -108,6 +112,32 @@ class _DashboardDonanteScreenState extends State<DashboardDonanteScreen> {
       if (!mounted) return;
       _mostrarError(e.mensaje);
       _recargar();
+    }
+  }
+
+  /// Registra la notificación de confirmación de la reserva (RF-10). Si falla
+  /// el guardado no afecta la reserva, que ya quedó confirmada.
+  Future<void> _guardarConfirmacion(
+    String usuarioId,
+    String nombreSede,
+    ReservaConfirmada reserva,
+  ) async {
+    try {
+      final Notificacion notificacion =
+          NotificacionDonanteService().crearConfirmacionReserva(
+        usuarioId: usuarioId,
+        codigoReserva: reserva.codigoReserva,
+        nombreSede: nombreSede,
+        fecha: reserva.fecha,
+        horaInicio: reserva.horaInicio,
+        horaFin: reserva.horaFin,
+      );
+      await FirebaseFirestore.instance
+          .collection('notificaciones')
+          .doc(notificacion.id)
+          .set(notificacion.toJson());
+    } catch (_) {
+      // La notificación es secundaria: no se interrumpe el flujo de reserva.
     }
   }
 
@@ -243,6 +273,11 @@ class _DashboardDonanteScreenState extends State<DashboardDonanteScreen> {
             icon: const Icon(Icons.info_outline),
             tooltip: 'Requisitos para donar',
             onPressed: () => Navigator.pushNamed(context, '/requisitos'),
+          ),
+          IconButton(
+            icon: const Icon(Icons.notifications),
+            tooltip: 'Notificaciones',
+            onPressed: () => Navigator.pushNamed(context, '/notificaciones'),
           ),
           IconButton(
             icon: const Icon(Icons.event_note),
