@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:hemocheck/models/bloque_horario.dart';
 import 'package:hemocheck/utils/bloque_horario_validators.dart';
 
+import '../services/auth_service.dart';
+
 
 class BloqueHorarioScreen extends StatefulWidget {
   const BloqueHorarioScreen({super.key});
@@ -222,7 +224,6 @@ class _BloqueHorarioScreenState extends State<BloqueHorarioScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-
         title: Text(
           _viendoLista
               ? 'Horarios e Inscritos - HemoCheck'
@@ -236,6 +237,15 @@ class _BloqueHorarioScreenState extends State<BloqueHorarioScreen> {
             label: Text(_viendoLista ? 'Crear nuevo' : 'Ver creados'),
           ),
           const SizedBox(width: 8),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Cerrar sesión',
+            onPressed: () async {
+              await AuthService().cerrarSesion();
+              if (!context.mounted) return;
+              Navigator.pushNamedAndRemoveUntil(context, '/login', (r) => false);
+            },
+          ),
         ],
       ),
       body: _viendoLista ? _buildListaHorarios() : _buildFormulario(),

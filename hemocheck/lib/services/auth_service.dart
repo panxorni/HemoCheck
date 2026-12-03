@@ -101,12 +101,17 @@ class AuthService {
     }
   }
 
-  Future<void> iniciarSesion(String correo, String contrasena) async {
+  Future<String> iniciarSesion(String correo, String contrasena) async {
     try {
-      await _auth.signInWithEmailAndPassword(
+      final cred =await _auth.signInWithEmailAndPassword(
         email: correo.trim(),
         password: contrasena,
       );
+      final doc = await _db
+          .collection('usuarios')
+          .doc(cred.user!.uid)
+          .get();
+      return doc.data()?['rol'] as String? ?? 'donante';
     } on FirebaseAuthException catch (e) {
       if (e.code == 'invalid-credential' ||
           e.code == 'user-not-found' ||
