@@ -13,6 +13,7 @@ import 'screens/requisitos_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'screens/inventario_screen.dart';
 import 'screens/mis_citas_screen.dart';
+import 'screens/notificaciones_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -56,6 +57,7 @@ class MyApp extends StatelessWidget {
           );
         },
         '/mis-citas': (_) => const MisCitasScreen(),
+        '/notificaciones': (_) => const NotificacionesScreen(),
       },
     );
   }
