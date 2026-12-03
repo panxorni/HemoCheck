@@ -6,6 +6,8 @@ import 'package:hemocheck/models/sede.dart';
 import 'package:hemocheck/models/unidad_sangre.dart';
 import 'package:hemocheck/services/inventario_service.dart';
 
+import '../services/auth_service.dart';
+
 /// Pantalla del Gestor de Inventario que muestra el stock disponible por sede
 /// y tipo de sangre, actualizado en tiempo real desde Firestore (RNF-04).
 ///
@@ -160,7 +162,17 @@ class _InventarioScreenState extends State<InventarioScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Inventario - HemoCheck')),
+      appBar: AppBar(title: const Text('Inventario - HemoCheck'), actions: [
+        IconButton(
+          icon: const Icon(Icons.logout),
+          tooltip: 'Cerrar sesión',
+          onPressed: () async {
+            await AuthService().cerrarSesion();
+            if (!context.mounted) return;
+            Navigator.pushNamedAndRemoveUntil(context, '/login', (r) => false);
+          },
+        ),
+      ],),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

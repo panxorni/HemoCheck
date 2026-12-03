@@ -378,9 +378,7 @@ class _EvaluacionClinicaScreenState extends State<EvaluacionClinicaScreen> {
     }
   }
 
-  void _irALogin() {
-    Navigator.pushNamed(context, '/login');
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -394,16 +392,15 @@ class _EvaluacionClinicaScreenState extends State<EvaluacionClinicaScreen> {
         title: const Text('Evaluación clínica - HemoCheck'),
         actions: [
           IconButton(
-            tooltip: 'Ir a Login',
-            onPressed: _irALogin,
-            icon: const Icon(Icons.login),
+            icon: const Icon(Icons.logout),
+            tooltip: 'Cerrar sesión',
+            onPressed: () async {
+              await AuthService().cerrarSesion();
+              if (!context.mounted) return;
+              Navigator.pushNamedAndRemoveUntil(context, '/login', (r) => false);
+            },
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _irALogin,
-        icon: const Icon(Icons.swap_horiz),
-        label: const Text('Login'),
       ),
       body: Form(
         key: _formKey,

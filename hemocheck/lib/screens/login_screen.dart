@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+
+import 'package:hemocheck/screens/dashboard_admin_screen.dart';
 import 'package:hemocheck/screens/dashboard_donante_screen.dart';
+import 'package:hemocheck/screens/dashboard_gestor_screen.dart';
+
 import 'package:hemocheck/services/auth_service.dart';
 import 'package:hemocheck/utils/validators.dart';
 
@@ -17,15 +21,33 @@ class _LoginScreenState extends State<LoginScreen> {
   String _password = '';
   bool _cargando = false;
 
+
+
   Future<void> _submitLogin() async {
     if (!_formKey.currentState!.validate()) return;
     _formKey.currentState!.save();
     setState(() => _cargando = true);
     try {
-      await AuthService().iniciarSesion(_email, _password);
+      final rol = await AuthService().iniciarSesion(_email, _password);
       if (!mounted) return;
-      Navigator.pushNamedAndRemoveUntil(
-          context, '/dashboard-donante', (r) => false);
+
+      if (rol == 'worker') {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const DashboardAdminScreen()),
+              (r) => false,
+        );
+      }else if(rol == "gestor_inventario"){
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const DashboardGestorScreen()),
+              (r) => false,
+        );
+      }
+      else {
+        Navigator.pushNamedAndRemoveUntil(
+            context, '/dashboard-donante', (r) => false);
+      }
     } on AuthException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)

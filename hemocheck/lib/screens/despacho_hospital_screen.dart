@@ -8,6 +8,8 @@ import 'package:hemocheck/models/unidad_sangre.dart';
 import 'package:hemocheck/services/despacho_service.dart';
 import 'package:hemocheck/utils/despacho_validators.dart';
 
+import '../services/auth_service.dart';
+
 /// Función auxiliar para obtener el stock global de unidades de sangre.
 ///
 /// En producción consulta la colección `unidades_sangre` en Firestore; en
@@ -450,7 +452,17 @@ class _DespachoHospitalScreenState extends State<DespachoHospitalScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Despacho a Hospitales - HemoCheck'),
-      ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Cerrar sesión',
+            onPressed: () async {
+              await AuthService().cerrarSesion();
+              if (!context.mounted) return;
+              Navigator.pushNamedAndRemoveUntil(context, '/login', (r) => false);
+            },
+          ),
+        ],),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
